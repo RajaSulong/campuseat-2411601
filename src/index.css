@@ -279,8 +279,9 @@ button.card:hover {
 
 /* Week 4 additions */
 .nav a.active {
-  text-decoration: underline;
-  text-underline-offset: 6px;
+  text-decoration: none;
+  border-bottom: 2px solid #fff;
+  padding-bottom: 4px;
 }
 .logo-link {
   color: #fff;

@@ -1,16 +1,31 @@
 import { Link, useParams, useSearchParams } from "react-router";
 import { useVendors } from "../hooks/useVendors.js";
+import { useAuth } from "../hooks/useAuth.js";
+import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 
-function VendorPage() {
-  // 1. Get the vendor ID from the URL
-  const { id } = useParams();
+const categories = ["All", "Main Dish", "Add Ons", "Drinks"];
 
-  // 2. S8 Feature (Digit 1): Use URL search params for the category filter
-  // Rules of hooks: must be at the top, before any returns!
+// Signed-in user: category saved under ce-category-<uid>
+function SavedVendorPage({ uid }) {
+  const [saved, setSaved] = useLocalStorage("ce-category-" + uid, "All");
+  return <VendorView saved={saved} onSave={setSaved} />;
+}
+
+// Guest: default "All", nothing is saved
+function GuestVendorPage() {
+  return <VendorView saved="All" onSave={() => {}} />;
+}
+
+function VendorView({ saved, onSave }) {
+  const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const cat = searchParams.get("cat") ?? ""; // '' when the URL has no ?cat=
+
+  // The URL wins if it has ?cat=; otherwise use the saved category.
+  const urlCat = searchParams.get("cat");
+  const wanted = urlCat ?? saved;
+  const cat = categories.includes(wanted) ? wanted : "All";
 
   const { vendors, loading, error, reload } = useVendors();
 
@@ -30,12 +45,14 @@ function VendorPage() {
     );
   }
 
-  // 3. Filter the menu based on the 'cat' URL parameter
-  const categories = ["All", "Main Dish", "Add Ons", "Drinks"];
-
   const shown = vendor.menu.filter(
-    (item) => cat === "" || cat === "All" || item.category === cat,
+    (item) => cat === "All" || item.category === cat,
   );
+
+  function choose(c) {
+    onSave(c); // remembered for signed-in users, ignored for guests
+    setSearchParams({ cat: c }, { replace: true }); // keeps the URL in sync
+  }
 
   return (
     <section>
@@ -47,26 +64,35 @@ function VendorPage() {
         {vendor.location} · {vendor.openHours}
       </p>
 
-      {/* 4. Category buttons that update the URL instead of useState */}
       <div className="category-filter">
         {categories.map((c) => (
           <button
             key={c}
-            className={`btn ${cat === c || (cat === "" && c === "All") ? "active" : ""}`}
-            onClick={() => {
-              // If 'All', clear the param. Otherwise set 'cat'.
-              // { replace: true } stops every click from adding a new history entry.
-              setSearchParams(c === "All" ? {} : { cat: c }, { replace: true });
-            }}
+            type="button"
+            className={c === cat ? "btn active" : "btn"}
+            onClick={() => choose(c)}
           >
             {c}
           </button>
         ))}
       </div>
 
-      {/* Pass the filtered menu to MenuList */}
       <MenuList items={shown} />
     </section>
+  );
+}
+
+function VendorPage() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <Loading />; // wait until Firebase says who is signed in
+
+  // key={user.uid} rebuilds the page for a different user, so user B
+  // never sees user A's category.
+  return user ? (
+    <SavedVendorPage key={user.uid} uid={user.uid} />
+  ) : (
+    <GuestVendorPage />
   );
 }
 
