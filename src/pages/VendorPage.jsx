@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from "react-router";
-import { useVendors } from "../hooks/useVendors.js";
+import { useVendor } from "../hooks/useVendor.js"; // B3/B6: Live hook with category param
 import { useAuth } from "../hooks/useAuth.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import MenuList from "../components/MenuList.jsx";
@@ -22,17 +22,19 @@ function VendorView({ saved, onSave }) {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // The URL wins if it has ?cat=; otherwise use the saved category.
   const urlCat = searchParams.get("cat");
   const wanted = urlCat ?? saved;
   const cat = categories.includes(wanted) ? wanted : "All";
 
-  const { vendors, loading, error, reload } = useVendors();
+  // B6: Pass 'cat' to the hook so Firestore filters the query
+  const { vendor, menu, loading, error } = useVendor(id, cat);
 
   if (loading) return <Loading />;
-  if (error) return <ErrorMessage message={error} onRetry={reload} />;
-
-  const vendor = vendors.find((v) => v.id === id);
+  // useVendor has no reload(), so a hard reload is the retry (matches the spec)
+  if (error)
+    return (
+      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+    );
 
   if (!vendor) {
     return (
@@ -45,13 +47,13 @@ function VendorView({ saved, onSave }) {
     );
   }
 
-  const shown = vendor.menu.filter(
-    (item) => cat === "All" || item.category === cat,
-  );
+  // B6 UPDATE: Removed .filter() because Firestore already filtered the menu.
+
+  const shown = menu.map((item) => ({ ...item, vendorName: vendor.name }));
 
   function choose(c) {
-    onSave(c); // remembered for signed-in users, ignored for guests
-    setSearchParams({ cat: c }, { replace: true }); // keeps the URL in sync
+    onSave(c);
+    setSearchParams({ cat: c }, { replace: true });
   }
 
   return (

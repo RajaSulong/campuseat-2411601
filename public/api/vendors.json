@@ -45,6 +45,30 @@
         "category": "Add Ons",
         "popular": true,
         "available": false
+      },
+      {
+        "id": "1601-Kobis-Goreng",
+        "name": "Kobis Goreng",
+        "price": 2.0,
+        "category": "Add Ons",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "1601-Refill-Drinks",
+        "name": "Refill Drinks",
+        "price": 3.0,
+        "category": "Drinks",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "1601-Ayam-Goreng-Bumbu",
+        "name": "Ayam Goreng Bumbu",
+        "price": 6.0,
+        "category": "Add Ons",
+        "popular": true,
+        "available": true
       }
     ]
   },

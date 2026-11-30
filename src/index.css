@@ -556,3 +556,13 @@ a.card:hover {
   background: var(--green);
   color: #fff;
 }
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+.order-actions input {
+  width: auto;
+}
