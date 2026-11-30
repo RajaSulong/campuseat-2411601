@@ -30,4 +30,4 @@ Answer each question in 1–3 sentences, in your own words.
 
 ## 3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.
 
-= My personal feature (category filtering) uses data stored in the category field of documents inside the vendors/{vendorId}/menu/{itemId} subcollection. The line of code that reads and filters this data is inside subscribeToMenu in src/services/vendors.js: query(ref, where("category", "==", category))
+= My personal feature (category filtering) uses data stored in the category field of documents inside the vendors/{vendorId}/menu/{itemId} subcollection. The line of code that reads and filters this data is inside subscribeToMenu in src/services/vendors.js: query(ref, where("category", "==", category)) .
