@@ -12,7 +12,7 @@ Answer each question in 1–3 sentences, in your own words.
 
 ## 3. What does a fragment <>...</> do, and why not just use a <div>?
 
-## = A fragment allows you to group and return multiple child elements without adding an extra, unnecessary wrapper node to the act DOM. A <div> can create invalid HTML struct where a fragment keeps DOM tree clean and semantic.
+ = A fragment allows you to group and return multiple child elements without adding an extra, unnecessary wrapper node to the act DOM. A <div> can create invalid HTML struct where a fragment keeps DOM tree clean and semantic.
 
 ## 4. Name one benefit of splitting the UI into small components.
 
